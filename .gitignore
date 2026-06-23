@@ -1,3 +1,12 @@
+# Local secrets / config (never commit cookies or credentials)
+config.json
+secrets.py
+
+# Error dumps may contain authenticated page content & session data
+logs/
+error.html
+error.png
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

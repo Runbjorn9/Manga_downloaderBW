@@ -1,34 +1,36 @@
-FROM python:3.8
+FROM python:3.12-slim
 
-RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -
-RUN sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google-chrome.list'
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1
 
-# Updating apt to see and install Google Chrome
-RUN apt-get -y update
+# Install Google Chrome from its official, signed repository over HTTPS.
+# undetected-chromedriver downloads a matching chromedriver at runtime, so the
+# driver is no longer installed manually here (the old
+# chromedriver.storage.googleapis.com endpoint only serves Chrome <= 114 and the
+# step was effectively dead for modern Chrome).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget gnupg ca-certificates \
+    && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub \
+        | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
+        > /etc/apt/sources.list.d/google-chrome.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-chrome-stable \
+    && apt-get purge -y --auto-remove gnupg \
+    && rm -rf /var/lib/apt/lists/*
 
-# Magic happens
-RUN apt-get install -y google-chrome-stable
-
-# Installing Unzip
-RUN apt-get install -yqq unzip
-
-# Download the Chrome Driver
-RUN wget -O /tmp/chromedriver.zip http://chromedriver.storage.googleapis.com/ \
-    && curl -sS chromedriver.storage.googleapis.com/LATEST_RELEASE \
-    | xargs -I{} wget -O /tmp/chromedriver.zip http://chromedriver.storage.googleapis.com/{}/chromedriver_linux64.zip \
-    && unzip /tmp/chromedriver.zip -d /usr/local/bin/ \
-    && rm /tmp/chromedriver.zip
-
-# Set display port as an environment variable
-ENV DISPLAY=:99
-
-WORKDIR /usr/src/app
-
-COPY . /app
 WORKDIR /app
 
-RUN pip install --upgrade pip
+# Install Python deps first so this layer is cached across code changes.
+COPY requirements.txt ./
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 
-RUN pip install -r requirements.txt
+COPY . .
 
-CMD python main.py
+# Run as a non-root user.
+RUN useradd --create-home --uid 1000 appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+CMD ["python", "main.py"]

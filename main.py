@@ -2,21 +2,40 @@
 Main file
 '''
 
+import os
+
 from downloader import Downloader
+
+
+def _split_env_list(value):
+    '''Parse a comma-separated env var into a list, ignoring blanks.'''
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+# Sensitive / per-user values are read from environment variables so they are
+# never committed to source control. Set them before running, e.g.:
+#   export MANGA_COOKIES="key1=value1; key2=value2"
+#   export MANGA_URLS="https://.../url1,https://.../url2"
+#   export MANGA_IMGDIRS="imgdir_for_url1,imgdir_for_url2"
+# If unset, the placeholders below are used (the script will not download until
+# you provide real values).
+cookies = os.environ.get('MANGA_COOKIES', 'YOUR_COOKIES_HERE')
+manga_url = _split_env_list(os.environ.get('MANGA_URLS', '')) or [
+    'URL_1',
+    'URL_2',
+]
+imgdir = _split_env_list(os.environ.get('MANGA_IMGDIRS', '')) or [
+    'IMGDIR_FOR_URL_1',
+    'IMGDIR_FOR_URL_2',
+]
 
 settings = {
     # Manga urls, should be the same website
-    'manga_url': [
-        'URL_1',
-        'URL_2'
-    ],
+    'manga_url': manga_url,
     # Your cookies
-    'cookies': 'YOUR_COOKIES_HERE',
+    'cookies': cookies,
     # Folder names to store the Manga, the same order with manga_url
-    'imgdir': [
-        'IMGDIR_FOR_URL_1',
-        'IMGDIR_FOR_URL_2'
-    ],
+    'imgdir': imgdir,
     # Resolution, (Width, Height), For coma this doesn't matter.
     'res': (784, 1200),
     # Sleep time for each page (Second), normally no need to change.

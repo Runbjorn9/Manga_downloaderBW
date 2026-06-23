@@ -81,9 +81,9 @@ class Downloader:
             logging.error('This website has not been added...')
             raise NotImplementedError
 
-    def str_to_data_uri(self, str):
+    def str_to_data_uri(self, text):
         return ("data:text/plain;charset=utf-8;base64,%s" %
-                base64.b64encode(bytes(str, 'utf-8')).decode('ascii'))
+                base64.b64encode(bytes(text, 'utf-8')).decode('ascii'))
 
     def get_driver(self):
         option = uc.ChromeOptions()
@@ -134,8 +134,7 @@ class Downloader:
         logging.info('Login finished...')
 
     def prepare_download(self, this_image_dir, this_manga_url):
-        if not os.path.isdir(this_image_dir):
-            os.mkdir(this_image_dir)
+        os.makedirs(this_image_dir, exist_ok=True)
         logging.info('Loading Book page...')
         driver = self.driver
         driver.get(this_manga_url)
@@ -191,10 +190,15 @@ class Downloader:
 
                 time.sleep(self.sleep_time + random.random() * 2)
         except Exception as err:
-            with open("error.html", "w", encoding="utf-8") as err_source:
+            # The page source / screenshot can contain authenticated content and
+            # session data, so write them to a gitignored logs/ directory rather
+            # than the repo root to avoid accidentally committing secrets.
+            log_dir = 'logs'
+            os.makedirs(log_dir, exist_ok=True)
+            with open(os.path.join(log_dir, 'error.html'), 'w', encoding='utf-8') as err_source:
                 err_source.write(driver.page_source)
-            driver.save_screenshot('./error.png')
-            logging.error('Something wrong or download finished,Please check the error.png to see the web page.\r\nNormally, you should logout and login, then renew the cookies to solve this problem.')
+            driver.save_screenshot(os.path.join(log_dir, 'error.png'))
+            logging.error('Something wrong or download finished,Please check logs/error.png to see the web page.\r\nNormally, you should logout and login, then renew the cookies to solve this problem.')
             logging.error(err)
             self.image_box = None
             return

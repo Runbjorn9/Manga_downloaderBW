@@ -1,9 +1,17 @@
-version: "3.7"
 services:
   python:
     container_name: mangadw
     build:
       context: .
       dockerfile: Dockerfile
+    # Secrets are passed through from the host environment (or a local .env file
+    # that docker compose reads automatically) so they are never baked into the
+    # image. See README for the expected variables.
+    environment:
+      - MANGA_COOKIES=${MANGA_COOKIES:-}
+      - MANGA_URLS=${MANGA_URLS:-}
+      - MANGA_IMGDIRS=${MANGA_IMGDIRS:-}
     volumes:
-      - .:/app
+      # Persist downloaded images to the host without shadowing the app code.
+      # Set MANGA_IMGDIRS to paths under output/ (e.g. output/my_manga).
+      - ./output:/app/output

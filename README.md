@@ -169,6 +169,23 @@ C:\bw_export_data\
 - ![risitas-laugh](https://github.com/user-attachments/assets/90a84a91-04be-4ba2-9570-24d1457388c9)
 
 
+## Python Downloader — Credentials & Security
+
+The Python downloader (`main.py` / `downloader.py`) logs in using your **session
+cookies**. These cookies are full authentication tokens — anyone who has them can
+access your account, so treat them like a password.
+
+**Do not hardcode cookies in `main.py` or commit them.** Instead, provide them via
+environment variables (a local `.env` file is read automatically by `docker compose`):
+
+1. Copy the template: `cp .env.example .env`
+2. Edit `.env` and set `MANGA_COOKIES`, `MANGA_URLS`, and `MANGA_IMGDIRS`.
+3. Run locally with the variables exported, or with `docker compose up --build`.
+
+`.env`, `config.json`, and the `logs/` directory (where error dumps are written) are
+gitignored. Error dumps (`logs/error.html`, `logs/error.png`) can contain authenticated
+page content — do not share them publicly without reviewing/redacting first.
+
 ## Need Help?
 
 If you encounter issues not covered here:

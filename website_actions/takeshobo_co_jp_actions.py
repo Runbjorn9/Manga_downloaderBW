@@ -10,7 +10,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 try:
     from abstract_website_actions import WebsiteActions
-except:
+except ImportError:
     from website_actions.abstract_website_actions import WebsiteActions
 
 
