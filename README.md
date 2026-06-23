@@ -199,3 +199,12 @@ If you encounter issues not covered here:
 Version: 1.0
 Last Updated: August 2025
 Compatible with: BookWalker Japan & Taiwan
+
+Version: 1.1
+Updated: June 2026
+
+- Cookies/URLs now loaded from environment variables (no hardcoded secrets)
+- Error dumps moved to gitignored logs/ folder
+- Dependencies updated to CVE-patched versions
+- Dockerfile hardened: 3.12-slim base, HTTPS Chrome repo, non-root user
+- Minor fixes: os.makedirs, scoped exception handling
